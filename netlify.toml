@@ -1,0 +1,4 @@
+[[redirects]]
+  from = "/"
+  to = "/worker.html"
+  status = 302

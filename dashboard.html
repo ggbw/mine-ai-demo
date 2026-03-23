@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Management Dashboard — Automate Africa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#F8F9FA;--surface:#FFFFFF;--surface2:#F1F5F9;--border:#E2E8F0;--border-hover:#CBD5E1;
+  --text:#1A202C;--muted:#64748B;--hint:#94A3B8;
+  --teal:#1D9E75;--teal-light:#E1F5EE;--teal-mid:#5DCAA5;--teal-dark:#085041;
+  --blue:#185FA5;--blue-light:#E6F1FB;--blue-mid:#378ADD;
+  --red:#A32D2D;--red-light:#FCEBEB;--red-mid:#E24B4A;
+  --amber:#633806;--amber-light:#FAEEDA;--amber-mid:#BA7517;
+  --green-light:#EAF3DE;--green-dark:#27500A;
+  --radius:10px;--radius-sm:7px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-logo{width:30px;height:30px;border-radius:8px;background:#085041;display:flex;align-items:center;justify-content:center;}
+.nav-logo-ring{width:13px;height:13px;border:2.5px solid #9FE1CB;border-radius:50%;}
+.nav-title{font-size:14px;font-weight:600;color:var(--text);}
+.nav-sub{font-size:11px;color:var(--muted);}
+.nav-links{display:flex;gap:4px;}
+.nav-link{font-size:12px;padding:5px 12px;border-radius:6px;text-decoration:none;color:var(--muted);transition:all .15s;}
+.nav-link:hover{background:var(--bg);color:var(--text);}
+.nav-link.active{background:var(--teal-light);color:var(--teal-dark);font-weight:500;}
+.db{padding:1.25rem 1.5rem;max-width:1100px;margin:0 auto;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+.topbar-title{font-size:18px;font-weight:600;}
+.topbar-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.live-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--teal-dark);background:var(--teal-light);padding:5px 11px;border-radius:20px;border:1px solid var(--teal-mid);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:blink 1.8s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.shift-tag{font-size:11px;color:var(--muted);background:var(--surface);padding:5px 11px;border-radius:20px;border:1px solid var(--border);}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.25rem;}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;}
+.metric-val{font-size:24px;font-weight:600;color:var(--text);line-height:1;}
+.metric-val.danger{color:var(--red);}
+.metric-label{font-size:11px;color:var(--hint);margin-top:5px;}
+.metric-sub{font-size:11px;margin-top:4px;}
+.sub-ok{color:var(--teal);}
+.sub-warn{color:var(--red);}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin-bottom:10px;}
+.grid-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;}
+.card-head{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.card-action{font-size:11px;color:var(--teal);cursor:pointer;font-weight:400;}
+.filter-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.fbtn{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);cursor:pointer;background:var(--surface);color:var(--muted);transition:all .15s;}
+.fbtn:hover{border-color:var(--border-hover);}
+.fbtn.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+.inc-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.inc-row:last-child{border-bottom:none;}
+.sev-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.sd-r{background:var(--red-mid);}
+.sd-a{background:var(--amber-mid);}
+.sd-t{background:var(--teal);}
+.inc-main{flex:1;min-width:0;}
+.inc-type{font-size:12px;font-weight:500;}
+.inc-loc{font-size:11px;color:var(--hint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.inc-right{text-align:right;flex-shrink:0;}
+.inc-time{font-size:11px;color:var(--hint);}
+.lang-pill{font-size:10px;padding:1px 6px;border-radius:20px;margin-top:2px;display:inline-block;}
+.lp-t{background:var(--teal-light);color:var(--teal-dark);}
+.lp-b{background:var(--blue-light);color:var(--blue);}
+.lp-a{background:var(--amber-light);color:var(--amber);}
+.sev-pill{font-size:10px;padding:1px 7px;border-radius:20px;margin-top:2px;display:inline-block;}
+.sp-r{background:var(--red-light);color:var(--red);}
+.sp-a{background:var(--amber-light);color:var(--amber);}
+.sp-t{background:var(--teal-light);color:var(--teal-dark);}
+.translate-block{background:var(--teal-light);border:1px solid var(--teal-mid);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;}
+.tl-from{font-size:10px;color:var(--teal-dark);font-weight:600;margin-bottom:4px;}
+.tl-text{font-size:11px;color:var(--teal-dark);line-height:1.55;}
+.tl-arrow{text-align:center;font-size:10px;color:var(--teal);margin:5px 0;}
+.tl-to-lbl{font-size:10px;color:var(--blue);font-weight:600;margin-bottom:4px;}
+.tl-to{font-size:11px;color:var(--blue);line-height:1.55;}
+.acc-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.acc-row:last-child{margin-bottom:0;}
+.acc-lang{font-size:12px;color:var(--text);width:68px;flex-shrink:0;}
+.acc-track{flex:1;background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;}
+.acc-fill{height:100%;border-radius:4px;}
+.af-t{background:var(--teal);}
+.af-b{background:var(--blue-mid);}
+.af-a{background:var(--amber-mid);}
+.af-r{background:var(--red-mid);}
+.acc-pct{font-size:11px;color:var(--muted);width:32px;text-align:right;flex-shrink:0;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.bar-row:last-child{margin-bottom:0;}
+.bar-label{font-size:11px;color:var(--muted);width:70px;flex-shrink:0;}
+.bar-track{flex:1;background:var(--surface2);border-radius:4px;height:7px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;transition:width 1.2s ease;}
+.bf-t{background:var(--teal);}
+.bf-b{background:var(--blue-mid);}
+.bf-a{background:var(--amber-mid);}
+.bf-r{background:var(--red-mid);}
+.bar-n{font-size:11px;color:var(--hint);width:18px;text-align:right;flex-shrink:0;}
+.w-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);}
+.w-row:last-child{border-bottom:none;}
+.wav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;}
+.wv-t{background:#9FE1CB;color:#085041;}.wv-b{background:#B5D4F4;color:#0C447C;}.wv-a{background:#FAC775;color:#633806;}.wv-g{background:#C0DD97;color:#27500A;}
+.w-name{font-size:12px;font-weight:500;}
+.w-role{font-size:10px;color:var(--hint);}
+.ws{margin-left:auto;font-size:10px;padding:2px 7px;border-radius:20px;}
+.ws-ok{background:var(--teal-light);color:var(--teal-dark);}
+.ws-w{background:var(--amber-light);color:var(--amber);}
+.stat-big{font-size:22px;font-weight:600;color:var(--text);margin:4px 0 2px;}
+.stat-sub{font-size:11px;}
+.section-lbl{font-size:10px;font-weight:600;color:var(--hint);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 6px;}
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:42px;}
+.mc-bar{flex:1;border-radius:2px 2px 0 0;min-height:3px;background:#9FE1CB;transition:height .8s ease;}
+.mc-bar.today{background:var(--teal);}
+.mc-lbl{font-size:9px;color:var(--hint);text-align:center;margin-top:3px;}
+.ratio-track{display:flex;gap:3px;align-items:center;margin-top:6px;}
+.ratio-fill{height:11px;border-radius:2px;}
+footer{text-align:center;padding:1.5rem;font-size:11px;color:var(--hint);border-top:1px solid var(--border);margin-top:2rem;}
+footer a{color:var(--teal);text-decoration:none;}
+@media(max-width:768px){.metrics{grid-template-columns:repeat(2,1fr);}.grid-main,.grid-bottom{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo"><div class="nav-logo-ring"></div></div>
+    <div>
+      <div class="nav-title">Mine Safety AI</div>
+      <div class="nav-sub">Automate Africa · Botswana</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="worker.html" class="nav-link">Worker reporter</a>
+    <a href="dashboard.html" class="nav-link active">Management dashboard</a>
+  </div>
+</nav>
+
+<div class="db">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Khoemacau Copper Mine · Safety Intelligence</div>
+      <div class="topbar-sub">Northwest Botswana · Real-time AI voice monitoring</div>
+    </div>
+    <div class="topbar-right">
+      <span class="live-badge"><div class="live-dot"></div>Live</span>
+      <span class="shift-tag">Day shift · 06:00–14:00</span>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-val">247</div>
+      <div class="metric-label">Workers on shift</div>
+      <div class="metric-sub sub-ok">94% checked in via voice</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val danger">3</div>
+      <div class="metric-label">Open incidents</div>
+      <div class="metric-sub sub-warn">2 high priority</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">38</div>
+      <div class="metric-label">Voice reports today</div>
+      <div class="metric-sub sub-ok">↑ 12 vs yesterday</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">96<span style="font-size:14px;font-weight:400;">%</span></div>
+      <div class="metric-label">Translation accuracy</div>
+      <div class="metric-sub sub-ok">Setswana → English</div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div class="card">
+      <div class="card-head">Incident feed <span class="card-action">View all →</span></div>
+      <div class="filter-row">
+        <button class="fbtn on" onclick="filterInc(this,'all')">All</button>
+        <button class="fbtn" onclick="filterInc(this,'high')">High priority</button>
+        <button class="fbtn" onclick="filterInc(this,'equip')">Equipment</button>
+        <button class="fbtn" onclick="filterInc(this,'safety')">Safety</button>
+      </div>
+      <div id="incList">
+        <div class="inc-row" data-cat="equip high">
+          <div class="sev-dot sd-r"></div>
+          <div class="inc-main"><div class="inc-type">Belt drive failure · Drill DX-7</div><div class="inc-loc">Section 4B · Level 3 · Kagiso Molefe</div></div>
+          <div class="inc-right"><div class="inc-time">08:14</div><span class="lang-pill lp-t">Setswana</span><br><span class="sev-pill sp-r">High</span></div>
+        </div>
+        <div class="inc-row" data-cat="safety">
+          <div class="sev-dot sd-a"></div>
+          <div class="inc-main"><div class="inc-type">Near-miss · Haulage intersection</div><div class="inc-loc">Ramp B · Level 5 · Boitumelo Nkosi</div></div>
+          <div class="inc-right"><div class="inc-time">09:47</div><span class="lang-pill lp-b">Kalanga</span><br><span class="sev-pill sp-a">Medium</span></div>
+        </div>
+        <div class="inc-row" data-cat="equip">
+          <div class="sev-dot sd-a"></div>
+          <div class="inc-main"><div class="inc-type">Ventilation fault · Fan unit 12</div><div class="inc-loc">Level 6 · West tunnel · S. Kgosi</div></div>
+          <div class="inc-right"><div class="inc-time">10:22</div><span class="lang-pill lp-t">Setswana</span><br><span class="sev-pill sp-a">Medium</span></div>
+        </div>
+        <div class="inc-row" data-cat="safety high">
+          <div class="sev-dot sd-r"></div>
+          <div class="inc-main"><div class="inc-type">Roof crack detected · Section 2A</div><div class="inc-loc">Level 4 · North stope · T. Phiri</div></div>
+          <div class="inc-right"><div class="inc-time">11:05</div><span class="lang-pill lp-a">Shona</span><br><span class="sev-pill sp-r">High</span></div>
+        </div>
+        <div class="inc-row" data-cat="equip">
+          <div class="sev-dot sd-t"></div>
+          <div class="inc-main"><div class="inc-type">Hydraulic spill · Workshop bay 3</div><div class="inc-loc">Surface · M. Tau</div></div>
+          <div class="inc-right"><div class="inc-time">11:38</div><span class="lang-pill lp-t">Setswana</span><br><span class="sev-pill sp-t">Low</span></div>
+        </div>
+        <div class="inc-row" data-cat="checkin">
+          <div class="sev-dot sd-t"></div>
+          <div class="inc-main"><div class="inc-type">Pre-shift check-in · Cleared</div><div class="inc-loc">Surface locker block · Tebogo Moeti</div></div>
+          <div class="inc-right"><div class="inc-time">05:58</div><span class="lang-pill lp-t">Setswana</span><br><span class="sev-pill sp-t">Routine</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card">
+        <div class="card-head">Latest translation</div>
+        <div class="translate-block">
+          <div class="tl-from">Setswana (worker input)</div>
+          <div class="tl-text">"Mochine wa go phunya o eme mo kgaolweng ya bone B. Belo e thata thata, ke akanya fa taolo e phatlhegile."</div>
+          <div class="tl-arrow">↓ Claude API · 1.2s</div>
+          <div class="tl-to-lbl">English (management report)</div>
+          <div class="tl-to">"The drilling machine has stopped in section 4B. There is heavy vibration, I think the drive belt has broken."</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">Language accuracy</div>
+        <div class="acc-row"><span class="acc-lang">Setswana</span><div class="acc-track"><div class="acc-fill af-t" style="width:96%"></div></div><span class="acc-pct">96%</span></div>
+        <div class="acc-row"><span class="acc-lang">Shona</span><div class="acc-track"><div class="acc-fill af-b" style="width:88%"></div></div><span class="acc-pct">88%</span></div>
+        <div class="acc-row"><span class="acc-lang">Kalanga</span><div class="acc-track"><div class="acc-fill af-a" style="width:81%"></div></div><span class="acc-pct">81%</span></div>
+        <div class="acc-row"><span class="acc-lang">Ndebele</span><div class="acc-track"><div class="acc-fill af-r" style="width:79%"></div></div><span class="acc-pct">79%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <div class="card-head">Incident types · today</div>
+      <div class="bar-row"><span class="bar-label">Equipment</span><div class="bar-track"><div class="bar-fill bf-t" id="b1" style="width:0"></div></div><span class="bar-n">14</span></div>
+      <div class="bar-row"><span class="bar-label">Safety</span><div class="bar-track"><div class="bar-fill bf-a" id="b2" style="width:0"></div></div><span class="bar-n">9</span></div>
+      <div class="bar-row"><span class="bar-label">Check-in</span><div class="bar-track"><div class="bar-fill bf-b" id="b3" style="width:0"></div></div><span class="bar-n">11</span></div>
+      <div class="bar-row"><span class="bar-label">Env / spill</span><div class="bar-track"><div class="bar-fill bf-r" id="b4" style="width:0"></div></div><span class="bar-n">4</span></div>
+      <div class="section-lbl">Reports this week</div>
+      <div style="display:flex;gap:3px;align-items:flex-end;height:42px;" id="weekChart"></div>
+      <div style="display:flex;gap:3px;" id="weekLabels"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Workers on shift</div>
+      <div class="w-row"><div class="wav wv-t">KM</div><div><div class="w-name">Kagiso Molefe</div><div class="w-role">Drill op · Section 4B</div></div><span class="ws ws-w">1 incident</span></div>
+      <div class="w-row"><div class="wav wv-b">BN</div><div><div class="w-name">Boitumelo Nkosi</div><div class="w-role">Blast sup · Ramp B</div></div><span class="ws ws-w">Near-miss</span></div>
+      <div class="w-row"><div class="wav wv-a">TM</div><div><div class="w-name">Tebogo Moeti</div><div class="w-role">Equip tech · Surface</div></div><span class="ws ws-ok">Clear</span></div>
+      <div class="w-row"><div class="wav wv-g">SK</div><div><div class="w-name">Sello Kgosi</div><div class="w-role">Ventilation · Level 6</div></div><span class="ws ws-w">Fault logged</span></div>
+      <div class="w-row"><div class="wav wv-t">MT</div><div><div class="w-name">Mpho Tau</div><div class="w-role">Workshop · Surface</div></div><span class="ws ws-ok">Clear</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Response actions</div>
+      <div class="bar-row"><span class="bar-label">Resolved</span><div class="bar-track"><div class="bar-fill bf-t" id="b5" style="width:0"></div></div><span class="bar-n">27</span></div>
+      <div class="bar-row"><span class="bar-label">Open</span><div class="bar-track"><div class="bar-fill bf-a" id="b6" style="width:0"></div></div><span class="bar-n">3</span></div>
+      <div class="section-lbl">Avg response time</div>
+      <div class="stat-big">18 <span style="font-size:13px;font-weight:400;color:var(--muted)">min</span></div>
+      <div class="stat-sub sub-ok">↓ 34% vs paper forms</div>
+      <div class="section-lbl">Voice vs paper adoption</div>
+      <div class="ratio-track">
+        <div class="ratio-fill" style="flex:3.8;background:var(--teal);"></div>
+        <div class="ratio-fill" style="flex:1;background:#B4B2A9;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;">
+        <span style="font-size:10px;color:var(--teal);">Voice AI 79%</span>
+        <span style="font-size:10px;color:var(--hint);">Paper 21%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Mine Safety AI · Management Dashboard · Built by <a href="https://automate.co.bw" target="_blank">Automate Africa</a> · Gaborone, Botswana
+</footer>
+
+<script>
+setTimeout(()=>{
+  document.getElementById('b1').style.width='93%';
+  document.getElementById('b2').style.width='60%';
+  document.getElementById('b3').style.width='73%';
+  document.getElementById('b4').style.width='27%';
+  document.getElementById('b5').style.width='90%';
+  document.getElementById('b6').style.width='10%';
+
+  const vals=[18,24,31,27,38],days=['Mon','Tue','Wed','Thu','Fri'],max=Math.max(...vals);
+  const wc=document.getElementById('weekChart'),wl=document.getElementById('weekLabels');
+  vals.forEach((v,i)=>{
+    const bar=document.createElement('div');
+    bar.className='mc-bar'+(i===4?' today':'');
+    bar.style.cssText='flex:1;border-radius:2px 2px 0 0;';
+    bar.style.height=Math.round((v/max)*100)+'%';
+    wc.appendChild(bar);
+    const lbl=document.createElement('div');
+    lbl.style.cssText='flex:1;font-size:9px;color:var(--hint);text-align:center;margin-top:3px;';
+    lbl.textContent=days[i];
+    wl.appendChild(lbl);
+  });
+},300);
+
+function filterInc(btn,cat){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.inc-row').forEach(row=>{
+    if(cat==='all'){row.style.display='';}
+    else{row.style.display=row.dataset.cat&&row.dataset.cat.includes(cat)?'':'none';}
+  });
+}
+</script>
+</body>
+</html>

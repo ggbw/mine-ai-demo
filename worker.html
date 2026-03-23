@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mine Voice Reporter — Automate Africa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#F8F9FA;--surface:#FFFFFF;--border:#E2E8F0;--border-hover:#CBD5E1;
+  --text:#1A202C;--muted:#64748B;--hint:#94A3B8;
+  --teal:#1D9E75;--teal-light:#E1F5EE;--teal-mid:#5DCAA5;--teal-dark:#085041;
+  --blue:#185FA5;--blue-light:#E6F1FB;--blue-mid:#378ADD;
+  --red:#A32D2D;--red-light:#FCEBEB;--red-mid:#E24B4A;
+  --amber:#633806;--amber-light:#FAEEDA;--amber-mid:#BA7517;
+  --radius:10px;--radius-sm:7px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-logo{width:30px;height:30px;border-radius:8px;background:#085041;display:flex;align-items:center;justify-content:center;}
+.nav-logo-ring{width:13px;height:13px;border:2.5px solid #9FE1CB;border-radius:50%;}
+.nav-title{font-size:14px;font-weight:600;color:var(--text);}
+.nav-sub{font-size:11px;color:var(--muted);}
+.nav-links{display:flex;gap:4px;}
+.nav-link{font-size:12px;padding:5px 12px;border-radius:6px;text-decoration:none;color:var(--muted);transition:all .15s;}
+.nav-link:hover{background:var(--bg);color:var(--text);}
+.nav-link.active{background:var(--teal-light);color:var(--teal-dark);font-weight:500;}
+.container{max-width:900px;margin:0 auto;padding:1.5rem;}
+.page-header{margin-bottom:1.5rem;}
+.page-title{font-size:20px;font-weight:600;color:var(--text);}
+.page-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+.app{display:grid;grid-template-columns:1fr 1fr;gap:1rem;min-height:520px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;display:flex;flex-direction:column;gap:1rem;}
+.panel-label{font-size:11px;font-weight:600;color:var(--hint);text-transform:uppercase;letter-spacing:.07em;}
+.worker-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;}
+.worker-card:hover{border-color:var(--border-hover);}
+.worker-card.active{border-color:var(--teal);background:var(--teal-light);}
+.worker-card.active .wc-name{color:var(--teal-dark);}
+.wc-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;}
+.av-t{background:#9FE1CB;color:#085041;} .av-b{background:#B5D4F4;color:#0C447C;} .av-a{background:#FAC775;color:#633806;}
+.wc-name{font-size:13px;font-weight:500;} .wc-role{font-size:11px;color:var(--muted);}
+.lang-tag{margin-left:auto;font-size:10px;padding:2px 7px;border-radius:20px;background:var(--bg);color:var(--muted);border:1px solid var(--border);}
+.scenario-btn{text-align:left;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);font-size:12px;color:var(--muted);transition:all .15s;width:100%;}
+.scenario-btn:hover{border-color:var(--border-hover);color:var(--text);}
+.scenario-btn.active{border-color:var(--teal);background:var(--teal-light);color:var(--teal-dark);}
+.scenario-title{font-weight:600;font-size:12px;color:var(--text);display:block;margin-bottom:2px;}
+.scenario-btn.active .scenario-title{color:var(--teal-dark);}
+.record-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface);font-size:13px;font-weight:500;color:var(--text);transition:all .15s;width:100%;margin-top:auto;}
+.record-btn:hover{background:var(--bg);}
+.record-btn.recording{border-color:var(--red-mid);background:var(--red-light);color:var(--red);}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--red-mid);}
+.rec-dot.pulse{animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+.right-panel{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;display:flex;flex-direction:column;gap:1rem;}
+.pipe-step{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.pipe-step:last-child{border-bottom:none;}
+.pipe-step.active{background:var(--teal-light);border-radius:var(--radius-sm);padding:10px;margin:0 -10px;}
+.pipe-icon{width:30px;height:30px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--surface);border:1px solid var(--border);}
+.pipe-info{flex:1;}
+.pipe-meta{font-size:10px;color:var(--hint);margin-bottom:2px;}
+.pipe-text{font-size:12px;color:var(--text);line-height:1.55;}
+.pipe-text.idle{color:var(--hint);font-style:italic;}
+.pipe-text.tswana{color:var(--teal-dark);font-weight:500;}
+.pipe-text.english{color:var(--blue);}
+.badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:20px;margin-left:5px;vertical-align:middle;}
+.badge-teal{background:var(--teal-light);color:var(--teal-dark);}
+.badge-blue{background:var(--blue-light);color:var(--blue);}
+.badge-green{background:#EAF3DE;color:#27500A;}
+.waveform{display:flex;align-items:center;justify-content:center;gap:3px;height:36px;}
+.wv-bar{width:3px;border-radius:2px;background:var(--teal);transition:height .1s;}
+.dots{display:flex;gap:4px;align-items:center;}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--hint);animation:dp 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.report-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;}
+.report-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.report-title{font-size:13px;font-weight:600;}
+.sev{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:500;}
+.sev-h{background:var(--red-light);color:var(--red);}
+.sev-m{background:var(--amber-light);color:var(--amber);}
+.sev-l{background:var(--teal-light);color:var(--teal-dark);}
+.rrow{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);}
+.rrow:last-child{border-bottom:none;}
+.rkey{font-size:11px;color:var(--muted);min-width:88px;flex-shrink:0;}
+.rval{font-size:11px;color:var(--text);line-height:1.5;}
+.log-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);}
+.log-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.ld-r{background:var(--red-mid);}.ld-a{background:var(--amber-mid);}.ld-t{background:var(--teal);}
+.log-text{font-size:11px;color:var(--text);flex:1;}
+.log-time{font-size:10px;color:var(--hint);}
+footer{text-align:center;padding:1.5rem;font-size:11px;color:var(--hint);border-top:1px solid var(--border);margin-top:2rem;}
+footer a{color:var(--teal);text-decoration:none;}
+@media(max-width:640px){.app{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo"><div class="nav-logo-ring"></div></div>
+    <div>
+      <div class="nav-title">Mine Safety AI</div>
+      <div class="nav-sub">Automate Africa · Botswana</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="worker.html" class="nav-link active">Worker reporter</a>
+    <a href="dashboard.html" class="nav-link">Management dashboard</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <div class="page-title">Voice Safety Reporter</div>
+    <div class="page-sub">Workers report in Setswana or Kalanga — AI transcribes, translates, and structures reports in real time</div>
+  </div>
+
+  <div class="app">
+    <div class="panel">
+      <div>
+        <div class="panel-label" style="margin-bottom:8px;">Mine worker</div>
+        <div style="display:flex;flex-direction:column;gap:6px;" id="workers">
+          <div class="worker-card active" onclick="selectWorker(0)">
+            <div class="wc-av av-t">KM</div>
+            <div><div class="wc-name">Kagiso Molefe</div><div class="wc-role">Drill operator · Level 3</div></div>
+            <span class="lang-tag">Setswana</span>
+          </div>
+          <div class="worker-card" onclick="selectWorker(1)">
+            <div class="wc-av av-b">BN</div>
+            <div><div class="wc-name">Boitumelo Nkosi</div><div class="wc-role">Blast supervisor · Level 5</div></div>
+            <span class="lang-tag">Kalanga</span>
+          </div>
+          <div class="worker-card" onclick="selectWorker(2)">
+            <div class="wc-av av-a">TM</div>
+            <div><div class="wc-name">Tebogo Moeti</div><div class="wc-role">Equipment tech · Level 2</div></div>
+            <span class="lang-tag">Setswana</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-label" style="margin-bottom:8px;">Scenario</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button class="scenario-btn active" onclick="selectScenario(0)">
+            <span class="scenario-title">Equipment fault</span>Crusher belt jammed, section 4B
+          </button>
+          <button class="scenario-btn" onclick="selectScenario(1)">
+            <span class="scenario-title">Safety near-miss</span>Near-collision with haulage truck
+          </button>
+          <button class="scenario-btn" onclick="selectScenario(2)">
+            <span class="scenario-title">Pre-shift check-in</span>Fatigue self-assessment
+          </button>
+        </div>
+      </div>
+
+      <button class="record-btn" id="recordBtn" onclick="startDemo()">
+        <div class="rec-dot" id="recDot"></div>
+        <span id="recLabel">Simulate voice report</span>
+      </button>
+    </div>
+
+    <div class="right-panel">
+      <div>
+        <div class="panel-label" style="margin-bottom:8px;">Pipeline</div>
+        <div id="pipeline">
+          <div class="pipe-step" id="ps0">
+            <div class="pipe-icon">🎙</div>
+            <div class="pipe-info">
+              <div class="pipe-meta">Audio capture · Daily.co WebRTC</div>
+              <div class="pipe-text idle" id="pt0">Waiting for input…</div>
+            </div>
+          </div>
+          <div class="pipe-step" id="ps1">
+            <div class="pipe-icon">📝</div>
+            <div class="pipe-info">
+              <div class="pipe-meta">Transcription · Whisper large-v3</div>
+              <div class="pipe-text idle" id="pt1">—</div>
+            </div>
+          </div>
+          <div class="pipe-step" id="ps2">
+            <div class="pipe-icon">🔄</div>
+            <div class="pipe-info">
+              <div class="pipe-meta">Translation · Claude API</div>
+              <div class="pipe-text idle" id="pt2">—</div>
+            </div>
+          </div>
+          <div class="pipe-step" id="ps3">
+            <div class="pipe-icon">🧠</div>
+            <div class="pipe-info">
+              <div class="pipe-meta">Structuring · Claude API</div>
+              <div class="pipe-text idle" id="pt3">—</div>
+            </div>
+          </div>
+          <div class="pipe-step" id="ps4">
+            <div class="pipe-icon">💾</div>
+            <div class="pipe-info">
+              <div class="pipe-meta">Storage · Supabase</div>
+              <div class="pipe-text idle" id="pt4">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="wvSection" style="display:none;">
+        <div class="waveform" id="waveform"></div>
+      </div>
+
+      <div id="reportSection" style="display:none;">
+        <div class="panel-label" style="margin-bottom:8px;">Structured safety report</div>
+        <div class="report-card" id="reportCard"></div>
+      </div>
+
+      <div id="logSection" style="display:none;">
+        <div class="panel-label" style="margin-bottom:6px;">Incident log</div>
+        <div id="logList" style="display:flex;flex-direction:column;gap:5px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Mine Safety AI · Prototype demo · Built by <a href="https://automate.co.bw" target="_blank">Automate Africa</a> · Gaborone, Botswana
+</footer>
+
+<script>
+const workers=[
+  {name:"Kagiso Molefe",role:"Drill operator",lang:"Setswana",id:"KM-3041"},
+  {name:"Boitumelo Nkosi",role:"Blast supervisor",lang:"Kalanga",id:"BN-5012"},
+  {name:"Tebogo Moeti",role:"Equipment tech",lang:"Setswana",id:"TM-2087"}
+];
+const scenarios=[
+  {
+    audio:["[Recording: 8.3s]","Underground ambient noise"],
+    tswana:'"Mochine wa go phunya o eme mo kgaolweng ya bone B. Belo e thata thata, ke akanya fa taolo e phatlhegile. Ke tlhoka thuso ka bonako."',
+    english:'"The drilling machine has stopped in section 4B. There is heavy vibration, I think the drive belt has broken. I need assistance urgently."',
+    report:{type:"Equipment fault",loc:"Section 4B · Level 3",equip:"Drill unit DX-7 · Belt drive failure",sev:"h",sevLabel:"High priority",worker:0,action:"Maintenance dispatched · ETA 22 min",time:"08:14"}
+  },
+  {
+    audio:["[Recording: 11.1s]","Haulage bay background noise"],
+    tswana:'"Ga se jalo ga ke bone trakeke e ntlhajela mo tseleng. E ne e tsamaela ka lebelo, ga ke na nako ya go baleha sentle. Ga go na mathata fa ke ntse ke tsoga, fela e ne e le gaufi thata."',
+    english:'"I nearly did not see the haul truck at the intersection. It was moving fast, I barely had time to step aside. I am not injured, but it was very close."',
+    report:{type:"Near-miss incident",loc:"Haulage intersection · Ramp B",equip:"Haul truck HT-214 · Visibility",sev:"m",sevLabel:"Medium",worker:1,action:"Intersection reviewed · Speed audit triggered",time:"09:47"}
+  },
+  {
+    audio:["[Recording: 6.8s]","Surface locker room"],
+    tswana:'"Ke gona, ke robetse sentle bosigo. Ga ke na mathata lepe. Ke itokiselitse go simolola mosomo."',
+    english:'"I am present, I slept well last night. I have no problems. I am ready to start work."',
+    report:{type:"Pre-shift check-in",loc:"Surface · Locker block C",equip:"N/A",sev:"l",sevLabel:"Routine",worker:2,action:"Cleared · Fatigue score 2/10",time:"05:58"}
+  }
+];
+let sw=0,ss=0,running=false,log=[];
+function selectWorker(i){sw=i;document.querySelectorAll('.worker-card').forEach((c,j)=>c.classList.toggle('active',i===j));}
+function selectScenario(i){ss=i;document.querySelectorAll('.scenario-btn').forEach((b,j)=>b.classList.toggle('active',i===j));}
+function setTxt(id,html,cls){const e=document.getElementById(id);e.innerHTML=html;e.className='pipe-text '+(cls||'');}
+function highlight(i){for(let k=0;k<5;k++){const s=document.getElementById('ps'+k);s.classList.remove('active');}if(i>=0)document.getElementById('ps'+i).classList.add('active');}
+function dots(){return'<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>';}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function startDemo(){
+  if(running)return;running=true;
+  const s=scenarios[ss],w=workers[sw];
+  const btn=document.getElementById('recordBtn'),dot=document.getElementById('recDot'),lbl=document.getElementById('recLabel');
+  document.getElementById('reportSection').style.display='none';
+  document.getElementById('logSection').style.display='none';
+  document.getElementById('wvSection').style.display='none';
+  for(let i=0;i<5;i++)setTxt('pt'+i,'—','idle');
+  btn.classList.add('recording');dot.classList.add('pulse');lbl.textContent='Recording…';
+  highlight(0);setTxt('pt0',s.audio[0]+' · '+s.audio[1],'tswana');
+  const wv=document.getElementById('waveform');
+  document.getElementById('wvSection').style.display='';
+  wv.innerHTML='';
+  for(let i=0;i<28;i++){const b=document.createElement('div');b.className='wv-bar';b.style.height=Math.floor(Math.random()*22+6)+'px';wv.appendChild(b);}
+  const wi=setInterval(()=>wv.querySelectorAll('.wv-bar').forEach(b=>b.style.height=Math.floor(Math.random()*22+6)+'px'),120);
+  await sleep(2200);clearInterval(wi);wv.querySelectorAll('.wv-bar').forEach(b=>b.style.height='4px');
+  btn.classList.remove('recording');dot.classList.remove('pulse');lbl.textContent='Processing…';
+  await sleep(400);highlight(1);setTxt('pt1',dots(),'');await sleep(1200);setTxt('pt1',s.tswana,'tswana');
+  await sleep(500);highlight(2);setTxt('pt2',dots(),'');await sleep(1400);setTxt('pt2',s.english,'english');
+  await sleep(500);highlight(3);setTxt('pt3',dots(),'');await sleep(1100);setTxt('pt3','Structured report generated <span class="badge badge-teal">done</span>','');
+  await sleep(400);highlight(4);setTxt('pt4',dots(),'');await sleep(800);setTxt('pt4','Saved to Supabase <span class="badge badge-green">stored</span>','');
+  highlight(-1);document.getElementById('wvSection').style.display='none';
+  const r=s.report;
+  document.getElementById('reportSection').style.display='';
+  document.getElementById('reportCard').innerHTML=`
+    <div class="report-header"><div class="report-title">${r.type}</div><span class="sev sev-${r.sev}">${r.sevLabel}</span></div>
+    <div class="rrow"><span class="rkey">Worker</span><span class="rval">${workers[r.worker].name} · ${workers[r.worker].id}</span></div>
+    <div class="rrow"><span class="rkey">Language</span><span class="rval">${w.lang} → English</span></div>
+    <div class="rrow"><span class="rkey">Time</span><span class="rval">${r.time} · ${new Date().toLocaleDateString('en-GB')}</span></div>
+    <div class="rrow"><span class="rkey">Location</span><span class="rval">${r.loc}</span></div>
+    <div class="rrow"><span class="rkey">Equipment</span><span class="rval">${r.equip}</span></div>
+    <div class="rrow"><span class="rkey">Action taken</span><span class="rval">${r.action}</span></div>`;
+  const dc=r.sev==='h'?'ld-r':r.sev==='m'?'ld-a':'ld-t';
+  log.unshift({text:`${r.type} · ${workers[r.worker].name} · ${r.loc}`,time:r.time,dot:dc});
+  document.getElementById('logSection').style.display='';
+  document.getElementById('logList').innerHTML=log.slice(0,4).map(l=>`<div class="log-item"><div class="log-dot ${l.dot}"></div><span class="log-text">${l.text}</span><span class="log-time">${l.time}</span></div>`).join('');
+  lbl.textContent='Simulate voice report';running=false;
+}
+</script>
+</body>
+</html>
